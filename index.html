@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'albero della memoria</title>
+  <link rel="stylesheet" href="assets/css/stile.css?v=2026-11-18c">
+  <!-- (2026-11-15) Senza JavaScript l'intro non serve: si vede subito la scena -->
+  <noscript><style>.intro { display: none; }</style></noscript>
+</head>
+
+<body>
+
+  <!-- ═══ SCENA (Figma: "MacBook Air - 2", nodo 72:30, 1280x832) ═══
+       Tutte le misure nel CSS sono in "em": dentro .scena 1em = 1px del design Figma.
+       Gli strati sono in ordine dal più lontano al più vicino:
+       carta → nebbia DIETRO all'albero → albero → nebbia DAVANTI all'albero → titolo. -->
+  <main class="scena" id="scena">
+
+    <!-- 1. Carta di sfondo (Figma: "image 9") -->
+    <img class="scena-carta" src="assets/img/sfondo_carta.webp" alt="" width="555" height="360">
+
+    <!-- 2. Nebbia che passa DIETRO all'albero (disegnata da nebbia.js) -->
+    <canvas class="scena-nebbia" id="nebbiaDietro" aria-hidden="true"></canvas>
+
+    <!-- 3. Albero (Figma: "Opera_senza_titolo 1"). nebbia.js legge la sua sagoma per gli scontri. -->
+    <img class="scena-albero" id="albero" src="assets/img/albero.webp" width="1648" height="1360"
+      alt="Albero disegnato a inchiostro con chiome azzurre">
+
+    <!-- 3b. (2026-11-14) Albero coi rami mossi dal vento: albero.js lo ridisegna qui sopra
+         e rende invisibile l'immagine. Se lo script non parte, resta l'immagine ferma. -->
+    <canvas class="scena-albero scena-albero-tela" id="alberoTela" aria-hidden="true"></canvas>
+
+    <!-- 4. Nebbia che passa DAVANTI all'albero (disegnata da nebbia.js) -->
+    <canvas class="scena-nebbia" id="nebbiaDavanti" aria-hidden="true"></canvas>
+
+    <!-- 5. Riquadro invisibile: dice a nebbia.js dove sta il disegno della nebbia
+         (Figma: "Opera_senza_titolo copy 1"). Posizione e misura si cambiano nel CSS. -->
+    <div class="scena-riquadro-nebbia" id="riquadroNebbia" aria-hidden="true"></div>
+
+    <!-- 6. Titolo in verticale: una lettera per riga, come nel design.
+         Il testo vero è in aria-label; le lettere singole sono nascoste ai lettori di schermo.
+         (2026-11-14) In Figma la terza colonna era "memori": corretta in "memoria" (confermato da Davide). -->
+    <h1 class="titolo" aria-label="L'albero della memoria">
+      <span class="titolo-colonna titolo-colonna-1" aria-hidden="true">
+        <span>L</span>
+        <!-- Apostrofo: è un disegno vettoriale di Figma, non una lettera -->
+        <img class="titolo-apostrofo" src="assets/img/apostrofo.svg" alt="" width="10.4187" height="14.5455">
+        <span class="titolo-dopo-apostrofo">a</span><span>l</span><span>b</span><span>e</span><span>r</span><span>o</span>
+      </span>
+      <span class="titolo-colonna" aria-hidden="true">
+        <span>d</span><span>e</span><span>l</span><span>l</span><span>a</span>
+      </span>
+      <span class="titolo-colonna" aria-hidden="true">
+        <span>m</span><span>e</span><span>m</span><span>o</span><span>r</span><span>i</span><span>a</span>
+      </span>
+    </h1>
+
+    <!-- 7. Firma in verticale (una riga vuota tra nome e cognome, come nel design) -->
+    <p class="firma" aria-label="Davide Ballabio">
+      <span aria-hidden="true">D</span><span aria-hidden="true">a</span><span aria-hidden="true">v</span><span aria-hidden="true">i</span><span aria-hidden="true">d</span><span aria-hidden="true">e</span>
+      <span class="firma-vuoto" aria-hidden="true"></span>
+      <span aria-hidden="true">b</span><span aria-hidden="true">a</span><span aria-hidden="true">l</span><span aria-hidden="true">l</span><span aria-hidden="true">a</span><span aria-hidden="true">b</span><span aria-hidden="true">i</span><span aria-hidden="true">o</span>
+    </p>
+
+    <!-- 7b. (2026-11-16) RICERCA "tu chi sei?" (Figma: "MacBook Air - 9", nodo 147:2852).
+         Nascosta all'inizio (attributo hidden): compare al click sull'albero (ricerca.js).
+         Ordine degli strati: velo chiaro sopra la scena → foglio strappato → scritte e campi.
+         Per ora è solo grafica: i campi non fanno ancora partire la ricerca dei parenti. -->
+    <section class="ricerca" id="ricerca" role="dialog" aria-modal="true" aria-labelledby="ricercaDomanda" hidden>
+
+      <!-- Velo chiaro che sbiadisce la scena (Figma: "image 10", opacità 86%) -->
+      <img class="ricerca-velo" src="assets/img/ricerca_velo.png" alt="" width="626" height="626">
+
+      <!-- Il foglio: tutte le posizioni interne sono misurate dal suo angolo in alto a sinistra.
+           È un <form> così, nel prossimo step, Invio potrà far partire la ricerca. -->
+      <form class="ricerca-foglio" id="ricercaModulo" autocomplete="off" novalidate>
+
+        <!-- Carta strappata (Figma: "Gemini_Generated_Image…"): il file è verticale,
+             in Figma è ruotato di -90°: la rotazione la fa il CSS, il file resta com'è. -->
+        <img class="ricerca-carta" src="assets/img/ricerca_foglio.webp" alt="" width="1504" height="2764">
+
+        <!-- Domanda (Figma: nodo 153:3027) -->
+        <p class="ricerca-domanda" id="ricercaDomanda"><span>tu chi sei?</span></p>
+
+        <!-- Campo NOME: etichetta (156:3029), casella in cui si scrive, linea a pennello (156:3038) -->
+        <label class="ricerca-etichetta ricerca-etichetta-nome" for="ricercaNome"><span>Nome</span></label>
+        <div class="ricerca-casella ricerca-casella-nome">
+          <input id="ricercaNome" name="nome" type="text" spellcheck="false">
+        </div>
+        <div class="ricerca-linea ricerca-linea-nome" aria-hidden="true">
+          <img src="assets/img/ricerca_linea_nome.svg" alt="" width="208.206" height="13.9681">
+        </div>
+
+        <!-- Campo COGNOME: etichetta (156:3030), casella, linea a pennello (156:3045) -->
+        <label class="ricerca-etichetta ricerca-etichetta-cognome" for="ricercaCognome"><span>Cognome</span></label>
+        <div class="ricerca-casella ricerca-casella-cognome">
+          <input id="ricercaCognome" name="cognome" type="text" spellcheck="false">
+        </div>
+        <div class="ricerca-linea ricerca-linea-cognome" aria-hidden="true">
+          <img src="assets/img/ricerca_linea_cognome.svg" alt="" width="208.206" height="13.9681">
+        </div>
+
+        <!-- Pulsante INVIA (2026-11-17: ora come in Figma, nodo 186:162: in basso a destra nel foglio, Amanojaku 32).
+             È di tipo "submit": funziona col click e con Invio dentro i campi.
+             ricerca.js controlla che Nome e Cognome siano scritti, poi la scena si avvicina all'albero
+             e si passa alla pagina del ramo (famiglia.html). -->
+        <button class="ricerca-invia" id="ricercaInvia" type="submit">
+          <!-- (2026-11-17) Cerchio a inchiostro dello stato "selezionato", come per la X (richiesta di Davide).
+               È il gruppo "Ring" dentro persona_chiudi_hover.svg (lo stesso cerchio della X), richiamato con <use>:
+               il file non è stato modificato né copiato. Si vede solo al passaggio del mouse o con Tab (CSS 11b).
+               POSSIBILE BUG: <use> verso un altro file funziona solo da server (XAMPP/sito), non aprendo con doppio click. -->
+          <svg class="ricerca-invia-cerchio" viewBox="0 0 73 73" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <use href="assets/img/persona_chiudi_hover.svg#Ring"></use>
+          </svg>
+          <span>Invia</span>
+        </button>
+
+        <!-- (2026-11-17) X per chiudere il foglio (Figma: "Frame 3", nodo 188:179, stato "no" e, al passaggio del mouse, "hover").
+             Stessi due SVG della X della persona (identici a quelli di Figma). type="button": non invia il modulo. -->
+        <button class="ricerca-chiudi" id="ricercaChiudi" type="button" aria-label="Chiudi">
+          <img class="ricerca-chiudi-normale" src="assets/img/persona_chiudi.svg" alt="" width="73" height="73">
+          <img class="ricerca-chiudi-sopra" src="assets/img/persona_chiudi_hover.svg" alt="" width="73" height="73">
+        </button>
+
+        <!-- (2026-11-18) SEGRETO DEL DIARIO (idea di Davide): compare solo se nel Cognome c'è "memoria".
+             È l'albero della home in bianco e nero (stesso file, il bianco e nero lo fa il CSS).
+             Cliccandolo si apre il diario di bordo (diario.html). Lo mostra e lo nasconde ricerca.js. -->
+        <a class="ricerca-segreto" id="ricercaSegreto" href="diario.html" aria-label="Apri il diario di bordo" hidden>
+          <img src="assets/img/albero.webp" alt="" width="1648" height="1360">
+        </a>
+
+      </form>
+    </section>
+
+    <!-- 8. (2026-11-15) INTRO: la nebbia copre tutto; al click si dirama verso l'albero (intro.js).
+         È un <button> così funziona anche da tastiera (Invio / Spazio). Il click fa partire anche la musica. -->
+    <button class="intro" id="intro" type="button" aria-label="Entra nell'albero della memoria: premi qualsiasi tasto">
+      <canvas class="intro-tela" id="nebbiaIntro" aria-hidden="true"></canvas>
+      <!-- (2026-11-15) Scritta al centro, stesso font del titolo (Amanojaku) -->
+      <span class="intro-testo">clicca con qualsiasi pulsante</span>
+    </button>
+
+  </main>
+
+  <!-- 9. (2026-11-16) CURSORE A INCHIOSTRO VIVO (cursore.js): prende il posto della freccia del mouse.
+       È un canvas grande come la finestra: cursore.js ci disegna la goccia d'inchiostro,
+       la scia e le impronte che svaniscono. Non usa immagini.
+       Senza JavaScript resta vuoto e si vede la freccia normale. -->
+  <canvas class="cursore" id="cursore" aria-hidden="true"></canvas>
+
+  <!-- "defer": lo script parte quando l'HTML è stato letto tutto -->
+  <script defer src="assets/js/nebbia.js?v=2026-11-18"></script>
+  <!-- (2026-11-14) Dopo nebbia.js: albero.js prende da lì il vento -->
+  <script defer src="assets/js/albero.js?v=2026-11-18"></script>
+  <!-- (2026-11-15) Intro con la nebbia: alla fine manda "intro:fine" a scrittura.js -->
+  <script defer src="assets/js/intro.js?v=2026-11-18b"></script>
+  <!-- (2026-11-14) Scrittura a inchiostro del titolo e del nome -->
+  <script defer src="assets/js/scrittura.js?v=2026-11-18"></script>
+  <!-- (2026-11-14) Musica di sottofondo: parte al primo click o tasto (regola dei browser) -->
+  <script defer src="assets/js/musica.js?v=2026-11-18d"></script>
+  <!-- (2026-11-16) Click sull'albero → compare il foglio "tu chi sei?" -->
+  <script defer src="assets/js/ricerca.js?v=2026-11-18b"></script>
+  <!-- (2026-11-16) Cursore a inchiostro vivo. Dopo ricerca.js: usa la sua mappa dell'albero per diventare bianco -->
+  <script defer src="assets/js/cursore.js?v=2026-11-18"></script>
+</body>
+
+</html>

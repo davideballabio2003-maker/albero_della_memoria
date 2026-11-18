@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Famiglia — L'albero della memoria</title>
+  <!-- (2026-11-16) Font "Anuphan" ExtraLight (200) per il testo delle persone, da Google Fonts:
+       non è installato sul Mac. POSSIBILE BUG: senza internet si vede il font di riserva (sans-serif). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200&display=swap">
+  <link rel="stylesheet" href="assets/css/stile.css?v=2026-11-18c">
+  <!-- (2026-11-16) Segna subito che JavaScript c'è: il ramo resta invisibile finché
+       famiglia.js non fa partire l'animazione di arrivo. Senza JavaScript il ramo si vede fermo. -->
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+
+<body>
+
+  <!-- ═══ PAGINA DEL RAMO: FAMIGLIA (Figma: "MacBook Air - 3", nodo 72:66, 1280x832) ═══
+       Ci si arriva da index.html con "Invia" nel foglio "tu chi sei?": la scena si avvicina
+       all'albero e poi si cambia pagina. Il cognome arriva nell'indirizzo (famiglia.html?cognome=...).
+       Come nella scena: dentro .scena 1em = 1px del design.
+       Strati in ordine come in Figma, dal più lontano al più vicino:
+       carta → titolo → pennellata → tronco → nebbia → anelli → catenelle → nuvole. -->
+  <main class="scena">
+    <section class="famiglia" id="famiglia" aria-labelledby="famigliaTitolo">
+
+      <!-- Carta di sfondo (Figma: "image 9"): stessa immagine della scena iniziale -->
+      <img class="scena-carta" src="assets/img/sfondo_carta.webp" alt="" width="555" height="360">
+
+      <!-- Titolo verticale "Famiglia <cognome>" (Figma: nodo 72:72).
+           Le lettere le scrive famiglia.js col cognome; il testo vero va in aria-label. -->
+      <h1 class="famiglia-titolo" id="famigliaTitolo" aria-label="Famiglia"></h1>
+
+      <!-- Telaio grande come il frame Figma (1280 x 832), ancorato in basso come la scena:
+           dentro, left/top sono i numeri di Figma copiati così come sono. -->
+      <div class="famiglia-telaio" id="famigliaTelaio">
+
+        <!-- (2026-11-17) Nebbia a particelle che passa DIETRO al tronco (nebbia.js, come nella home) -->
+        <canvas class="scena-nebbia" id="nebbiaDietro" aria-hidden="true"></canvas>
+
+        <!-- (2026-11-17) RAMO, parte 1: pennellata + tronco. Si rimpicciolisce con --ramo-scala (CSS sezione 13).
+             Il ramo è diviso in due contenitori con la stessa scala perché in mezzo passa la nebbia davanti. -->
+        <div class="famiglia-ramo">
+          <!-- Pennellata nera sotto al tronco (Figma: nodo 103:1101) -->
+          <div class="famiglia-pennellata" aria-hidden="true">
+            <img src="assets/img/famiglia_pennellata.svg" alt="" width="98.7276" height="214.402">
+          </div>
+
+          <!-- Tronco (Figma: "Opera_senza_titolo 8 1").
+               (2026-11-17) id="albero": nebbia.js ne legge la sagoma per gli scontri
+               e cursore.js la usa per diventare bianco sopra al ramo, come sull'albero della home. -->
+          <img class="famiglia-tronco" id="albero" src="assets/img/famiglia_tronco.webp" alt="Ramo nero dell'albero della famiglia" width="4096" height="2250">
+
+          <!-- (2026-11-18) FRECCE dei bisnonni verso i trisnonni: sotto alla nebbia, come i trisnonni.
+               Le disegna famiglia.js (sezione 5b). -->
+          <svg class="famiglia-frecce" id="famigliaFrecceNebbia" viewBox="0 0 1280 832" aria-hidden="true" focusable="false"></svg>
+
+          <!-- (2026-11-17) Anelli dei TRISNONNI (16-31): stanno qui, SOTTO alla nebbia davanti, e sono sbiaditi,
+               così sono quasi invisibili e si trovano solo aprendo la nebbia col cursore (scelta di Davide).
+               Li crea famiglia.js. -->
+          <div class="famiglia-anelli famiglia-anelli-nebbia" id="famigliaAnelliNebbia"></div>
+        </div>
+
+        <!-- (2026-11-17) Nebbia a particelle che passa DAVANTI al tronco (sotto ad anelli e chiome, come in Figma) -->
+        <canvas class="scena-nebbia" id="nebbiaDavanti" aria-hidden="true"></canvas>
+
+        <!-- Nebbia (Figma: "Opera_senza_titolo copy 1").
+             (2026-11-17) Con JavaScript è invisibile e serve solo da riquadro: dice a nebbia.js dove sta il disegno.
+             Senza JavaScript resta l'immagine ferma del design. -->
+        <img class="famiglia-nebbia" id="riquadroNebbia" src="assets/img/nebbia.webp" alt="" width="1024" height="584">
+
+        <!-- (2026-11-17) RAMO, parte 2: anelli, frecce e chiome azzurre, stessa scala della parte 1 -->
+        <div class="famiglia-ramo">
+
+        <!-- (2026-11-18) FRECCE da ogni persona verso i suoi due genitori (persone 1-7: tu, genitori, nonni).
+             Le disegna famiglia.js (sezione 5b) nello stile delle catene di Figma (frame "ramo", 130:2384).
+             Hanno preso il posto delle 4 frecce fisse di prima (backup: famiglia.backup_2026-11-18_prima_frecce.html). -->
+        <svg class="famiglia-frecce" id="famigliaFrecce" viewBox="0 0 1280 832" aria-hidden="true" focusable="false"></svg>
+
+        <!-- Anelli dei parenti (Figma: "Ring icon"): li crea famiglia.js dalla lista ANELLI -->
+        <div class="famiglia-anelli" id="famigliaAnelli"></div>
+
+        <!-- Nuvole azzurre in primo piano (Figma: "Opera_senza_titolo 9 1") -->
+        <img class="famiglia-nuvole" src="assets/img/famiglia_nuvole.webp" alt="" width="4096" height="2250">
+        </div><!-- fine RAMO, parte 2 -->
+      </div>
+
+      <!-- (2026-11-18) AVVISO DEI TRISNONNI (richiesta di Davide): cliccando un trisnonno la persona NON si apre,
+           compare questa scritta vicino all'anello e poi svanisce. La mette e la toglie famiglia.js.
+           Fuori dal telaio del ramo, così resta della stessa grandezza anche se il ramo è rimpicciolito.
+           role="status": i lettori di schermo la leggono ad alta voce. -->
+      <p class="famiglia-avviso" id="famigliaAvviso" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- ═══ PERSONA (Figma: "MacBook Air - 4", nodo 126:2196) ═══
+         Una sola base per tutte le 31 persone: famiglia.js la riempie coi dati di persone.js
+         (nome, testo, foto) e la apre con l'animazione che si espande dalle frecce bianche.
+         Nascosta all'inizio (hidden). Esc o la X la chiudono. -->
+    <section class="persona" id="persona" role="dialog" aria-modal="true" aria-labelledby="personaNome" hidden>
+
+      <!-- Velo chiaro sopra al ramo (Figma: "image 10", opacità 90%) -->
+      <img class="persona-velo" src="assets/img/persona_velo.png" alt="" width="626" height="626">
+
+      <!-- Telaio grande come il frame Figma (1280 x 832): dentro, left/top sono i numeri di Figma.
+           È lui che si espande dalle frecce. -->
+      <div class="persona-telaio" id="personaTelaio">
+
+        <!-- Filo col chiodo da cui pende il rotolo (Figma: nodo 147:2702) -->
+        <div class="persona-filo" aria-hidden="true">
+          <img src="assets/img/persona_filo.svg" alt="" width="247.719" height="78">
+        </div>
+
+        <!-- Rotolo di carta (Figma: "Gemini_Generated_Image…") -->
+        <img class="persona-rotolo" src="assets/img/persona_rotolo.webp" alt="" width="968" height="1470">
+
+        <!-- FOTO della persona: il file si indica in persone.js (campo "foto").
+             NON è nel design: riquadro sulla carta del rotolo, da sistemare quando avrai le immagini. -->
+        <img class="persona-foto" id="personaFoto" alt="" hidden>
+
+        <!-- Scritta quando la foto manca (Figma 147:2874, nodo 147:3019) -->
+        <p class="persona-senza-foto" id="personaSenzaFoto"><span>La foto del tuo antenato non è stata trovata</span></p>
+
+        <!-- Testo della vita (Figma: nodo 147:2706), font Anuphan ExtraLight -->
+        <div class="persona-testo">
+          <p id="personaTesto"></p>
+        </div>
+
+        <!-- X per chiudere (Figma: "Frame 3", stato "no" e, al passaggio del mouse, stato "hover") -->
+        <button class="persona-chiudi" id="personaChiudi" type="button" aria-label="Chiudi e torna al ramo">
+          <img class="persona-chiudi-normale" src="assets/img/persona_chiudi.svg" alt="" width="73" height="73">
+          <img class="persona-chiudi-sopra" src="assets/img/persona_chiudi_hover.svg" alt="" width="73" height="73">
+        </button>
+
+        <!-- Nome verticale, una lettera per riga (Figma: nodo 147:2704). Lo scrive famiglia.js -->
+        <h2 class="persona-nome" id="personaNome"></h2>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cursore a inchiostro (cursore.js): come nella scena iniziale.
+       (2026-11-17) Sopra al tronco (#albero) diventa bianco, come sull'albero della home. -->
+  <canvas class="cursore" id="cursore" aria-hidden="true"></canvas>
+
+  <!-- (2026-11-17) Opzioni della nebbia per questa pagina: misure e posizioni relative al telaio del ramo
+       (nella home sono relative alla scena). Tutte le altre opzioni sono quelle della home (PREDEFINITE in nebbia.js).
+       PERSONALIZZABILE: aggiungi qui opzioni valide solo per il ramo, es. { scena: "#famigliaTelaio", densita: 2 }. -->
+  <!-- (2026-11-17) altezzaMassima 300 → 460: la nebbia sale più in alto (richiesta di Davide).
+       Lavora insieme a "top" di .famiglia-nebbia in stile.css (disegno spostato più su). -->
+  <script>window.NEBBIA_OPZIONI = { scena: "#famigliaTelaio", altezzaMassima: 460 };</script>
+  <!-- (2026-11-17) Nebbia a particelle, la stessa della home -->
+  <script defer src="assets/js/nebbia.js?v=2026-11-18"></script>
+
+  <!-- (2026-11-16) Dati delle 31 persone (nome, testo, foto): li scrive Davide -->
+  <script defer src="assets/js/persone.js?v=2026-11-18"></script>
+  <!-- (2026-11-18) Dati VERI della famiglia, solo sul Mac di Davide (in .gitignore: non va su GitHub).
+       Sostituiscono i campi di persone.js. Su GitHub il file non c'è: il browser segna un 404 in console
+       e il sito usa la versione generica. -->
+  <script defer src="assets/js/persone_locale.js?v=2026-11-18"></script>
+  <!-- Pagina del ramo: titolo, anelli a sblocco progressivo, apertura delle persone -->
+  <script defer src="assets/js/famiglia.js?v=2026-11-18"></script>
+  <!-- Musica: cambiando pagina il brano riparte da capo, al primo click (regola dei browser) -->
+  <script defer src="assets/js/musica.js?v=2026-11-18d"></script>
+  <!-- Cursore a inchiostro vivo -->
+  <script defer src="assets/js/cursore.js?v=2026-11-18"></script>
+</body>
+
+</html>

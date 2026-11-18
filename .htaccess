@@ -1,0 +1,17 @@
+# ═══════════════════════════════════════════════════════════════
+# IMPOSTAZIONI DEL SERVER (Apache) — L'albero della memoria  (2026-11-18)
+# ───────────────────────────────────────────────────────────────
+# Problema: senza istruzioni il browser teneva in memoria (cache) le versioni VECCHIE
+# di pagine, script e stili, e le modifiche non si vedevano (es. la musica che restava spenta).
+# "no-cache" NON vuol dire "non salvare": il browser salva, ma prima di usare un file chiede
+# al server se è cambiato. Se non è cambiato il server risponde subito "304, usa il tuo"
+# (veloce); se è cambiato manda quello nuovo.
+# Immagini e musica non sono qui: non cambiano spesso e pesano, restano in cache normale.
+# POSSIBILE BUG: funziona solo se il server legge i file .htaccess (in XAMPP sì: AllowOverride All)
+# e ha mod_headers attivo (in XAMPP sì). Su un altro hosting va controllato.
+# ═══════════════════════════════════════════════════════════════
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

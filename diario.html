@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it" class="diario-html">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diario di bordo — L'albero della memoria</title>
+  <!-- Font "Anuphan" ExtraLight (200) per i testi, da Google Fonts, come nella pagina della persona.
+       POSSIBILE BUG: senza internet si vede il font di riserva (sans-serif). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200&display=swap">
+  <link rel="stylesheet" href="assets/css/stile.css?v=2026-11-18c">
+</head>
+
+<body>
+
+  <!-- ═══ DIARIO DI BORDO (2026-11-18, idea di Davide) ═══
+       Pagina SEGRETA: ci si arriva solo scrivendo "memoria" come cognome nel foglio "tu chi sei?"
+       (compare l'albero in bianco e nero, cliccandolo si arriva qui).
+       Racconta il percorso del progetto, tappa per tappa. Stile del sito: carta di sfondo,
+       titolo verticale in Amanojaku (come "Famiglia …"), testi in Anuphan, X per tornare.
+       Anche qui 1em = 1px del design (frame largo 1280). La pagina scorre in verticale.
+       PERSONALIZZABILE: le tappe sono semplici blocchi <article> qui sotto: si copiano, si cambiano, si tolgono. -->
+  <main class="diario">
+
+    <!-- Carta di sfondo: ferma mentre la pagina scorre -->
+    <img class="diario-carta" src="assets/img/sfondo_carta.webp" alt="" width="555" height="360">
+
+    <!-- X per tornare alla home (stessi SVG della X della persona: normale e, al passaggio del mouse, col cerchio) -->
+    <a class="diario-chiudi" href="index.html" aria-label="Torna all'albero della memoria">
+      <img class="diario-chiudi-normale" src="assets/img/persona_chiudi.svg" alt="" width="73" height="73">
+      <img class="diario-chiudi-sopra" src="assets/img/persona_chiudi_hover.svg" alt="" width="73" height="73">
+    </a>
+
+    <!-- Titolo verticale, una lettera per riga, come "Famiglia …" (le righe vuote separano le parole) -->
+    <h1 class="diario-titolo" aria-label="Diario di bordo">
+      <span aria-hidden="true">D</span><span aria-hidden="true">i</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span><span aria-hidden="true">i</span><span aria-hidden="true">o</span><span aria-hidden="true"></span><span aria-hidden="true">d</span><span aria-hidden="true">i</span><span aria-hidden="true"></span><span aria-hidden="true">b</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span><span aria-hidden="true">d</span><span aria-hidden="true">o</span>
+    </h1>
+
+    <!-- Le tappe del percorso, dalla più vecchia alla più recente.
+         Ogni tappa: data (Amanojaku) + titolo breve + testo (Anuphan).
+         Fonte: la memoria del progetto (memory.md). DA CONTROLLARE E CORREGGERE: i testi sono una prima stesura di Claude. -->
+    <div class="diario-tappe">
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>2 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>Il seme</span></h2>
+        <p class="diario-testo">Il tema assegnato è il rapporto tra memoria e corpo. Nasce l'idea di un albero della memoria che raccoglie la famiglia fino ai trisnonni: cinque generazioni. Prima ricerca di reference e dei database genealogici da cui prendere i parenti passati.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>3 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>Suono e nebbia</span></h2>
+        <p class="diario-testo">Si sceglie una musica rituale orientale con il flauto, che parla di antenati. Si studiano i modi per fare una nebbia a particelle che si sposta quando il cursore va verso l'albero.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>4 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>La memoria inconsapevole</span></h2>
+        <p class="diario-testo">Le ricerche si concentrano su come il passato familiare ci influenza. Il criterio: niente soggettivismo e niente "è colpa degli altri"; più che ricordi diretti, ricordi inconsapevoli, cioè come pensiamo e come percepiamo.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>11 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>Il rotolo</span></h2>
+        <p class="diario-testo">Ricerca di reference su rotoli giapponesi, carta washi e ritratti a inchiostro sumi-e. Ogni antenato apparirà su un rotolo di carta, come se fosse inchiostrato.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>14 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>La prima pagina</span></h2>
+        <p class="diario-testo">La prima pagina prende vita dal design: una nebbia a particelle che si apre col cursore e passa davanti e dietro all'albero, i rami mossi dal vento, il titolo che si scrive a inchiostro, la musica in sottofondo.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>15 novembre 2026</span></p>
+        <!-- NOTA: niente apostrofi nei titoli in Amanojaku: la versione Demo del font non ha l'apostrofo
+             (per questo nella home l'apostrofo di "L'albero" è un'immagine, apostrofo.svg). -->
+        <h2 class="diario-voce"><span>Ingresso</span></h2>
+        <p class="diario-testo">Arriva l'intro: la nebbia copre tutta la pagina e, al click, si dirama verso l'albero e viene assorbita. Si prova a collegare un archivio genealogico online per i parenti passati, poi abbandonato.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>16 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>Il ramo</span></h2>
+        <p class="diario-testo">Il foglio "tu chi sei?", il cursore come un pennello giapponese a inchiostro, la pagina della famiglia con trentuno anelli che si accendono uno dopo l'altro e la pagina di ogni antenato su un rotolo.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>17 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>La nebbia sul ramo</span></h2>
+        <p class="diario-testo">La nebbia scende anche sul ramo della famiglia e nasconde i trisnonni: per trovarli bisogna aprirla con il cursore. Il foglio "tu chi sei?" viene rifatto sul design.</p>
+      </article>
+
+      <article class="diario-tappa">
+        <p class="diario-data"><span>18 novembre 2026</span></p>
+        <h2 class="diario-voce"><span>Tornare indietro</span></h2>
+        <p class="diario-testo">Da ogni persona partono frecce che tornano indietro verso i suoi genitori. Dei trisnonni resta solo una frase: informazioni non disponibili, memoria non trovata. E nasce questo diario, nascosto come un segreto.</p>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Cursore a inchiostro, come nelle altre pagine (qui non c'è l'albero: resta sempre nero) -->
+  <canvas class="cursore" id="cursore" aria-hidden="true"></canvas>
+  <script defer src="assets/js/cursore.js?v=2026-11-18b"></script>
+  <!-- (2026-11-18) Musica anche nel diario (richiesta di Davide), come nelle altre pagine:
+       il brano riparte da capo e parte al primo click (i browser bloccano l'audio automatico). -->
+  <script defer src="assets/js/musica.js?v=2026-11-18d"></script>
+</body>
+
+</html>

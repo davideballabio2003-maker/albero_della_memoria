@@ -1,0 +1,40 @@
+# ═══════════════════════════════════════════════════════════════
+# L'albero della memoria — file che git NON deve caricare su GitHub (2026-11-18)
+# Ogni riga è un file o una cartella che resta solo sul tuo Mac.
+# ═══════════════════════════════════════════════════════════════
+
+# Dati VERI della famiglia (nomi, testi, percorsi delle foto): su GitHub va solo
+# la versione generica assets/js/persone.js
+assets/js/persone_locale.js
+
+# Foto VERE dei parenti
+assets/img/persone/
+
+# Font Amanojaku DEMO: licenza "solo uso personale" (tkzgraphic), non si può ridistribuire.
+# Su GitHub il sito usa il font di riserva finché non c'è la versione con licenza web.
+assets/fonts/amanojaku_demo.otf
+
+# Copie di sicurezza fatte durante il lavoro (*.backup_DATA_...), anche quelle in api/
+*.backup_*
+
+# File di prova temporanei (da cancellare a mano)
+zz_*
+
+# File di sistema del Mac
+.DS_Store
+
+# Asset non più usati da nessuna pagina (controllato il 2026-11-18): restano sul Mac, non vanno su GitHub
+assets/img/cursore_punto.png
+assets/img/cursore_va_a_destra.png
+assets/img/cursore_va_a_sinistra.png
+assets/img/famiglia_catena_1.svg
+assets/img/famiglia_catena_2.svg
+assets/img/famiglia_catena_3.svg
+assets/img/famiglia_catena_4.svg
+assets/img/figma_albero.png
+assets/img/figma_nebbia.png
+assets/img/sfondo_carta.png
+
+# Musica: "First Light Temple" di djovan (Pixabay). La Pixabay Content License vieta di
+# ridistribuire il file così com'è: resta sul Mac, nel README c'è il link per scaricarla (2026-11-28)
+assets/audio/musica.mp3

@@ -1,0 +1,1142 @@
+/* ═══════════════════════════════════════════════════════════════
+   L'ALBERO DELLA MEMORIA — stile della scena iniziale
+   Design: Figma "MacBook Air - 2" (nodo 72:30), 1280 x 832.
+
+   TRUCCO DELLA SCALA: dentro .scena 1em = 1px del design.
+   font-size = larghezza della finestra / 1280 (2026-11-18: o altezza / 832, se è più piccola),
+   quindi tutte le misure
+   in "em" qui sotto sono i numeri di Figma copiati così come sono.
+   Se in Figma sposti qualcosa, copi il nuovo numero qui.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 0. (2026-11-18) FONT AMANOJAKU anche online (richiesta di Davide: "mancano i font").
+   Il browser prova prima il font installato sul computer (local); se non c'è, scarica il file del sito.
+   ⚠️ LICENZA: è la versione DEMO, "solo uso personale" (tkzgraphic). Inserita TEMPORANEAMENTE, per la pagina
+   privata della presentazione d'esame (scelta di Davide). Prima di pubblicare davvero (GitHub, portfolio)
+   va sostituita con la versione completa con licenza web (Gumroad tkzgraphic, oppure hello@tkzgraphic.com).
+   POSSIBILE BUG: la Demo ha solo maiuscole, minuscole e numeri: niente apostrofo né altri segni. */
+@font-face {
+  font-family: "Amanojaku";
+  src: local("Amanojaku"), local("Amanojaku Demo"),
+       url("../fonts/amanojaku_demo.otf") format("opentype");
+  font-display: swap;   /* mentre si scarica si vede il font di riserva, poi si cambia */
+}
+
+/* 1. Base: niente margini, niente barre di scorrimento */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background-color: #fff;   /* stesso bianco del frame Figma */
+  overflow: hidden;         /* la scena occupa una sola schermata */
+}
+
+/* 2. La scena: occupa tutta la finestra.
+   PERSONALIZZABILE: 1280 x 832 è la misura del frame Figma.
+   (2026-11-18) FINESTRE BASSE (critica ipercritica, punto 8): l'unità è la PIÙ PICCOLA tra
+   larghezza / 1280 e altezza / 832. Così il frame ci sta sempre tutto in altezza e non si taglia più niente.
+   - finestra "normale" o più stretta (rapporto fino a 1280:832): identica a prima (segue la larghezza);
+   - finestra più larga e bassa: il disegno si rimpicciolisce per starci in altezza; la scena resta larga
+     quanto la finestra: chi è ancorato a sinistra resta a sinistra, chi è ancorato a destra resta a destra.
+   ATTENZIONE: nebbia.js, cursore.js e intro.js usano la STESSA regola: se la cambi qui, cambiala anche lì.
+   POSSIBILE BUG: lo zoom del browser (Cmd +) non ingrandisce, perché l'unità segue la finestra.
+   Su schermi stretti (telefono) tutto diventa molto piccolo: il mobile non è stato progettato. */
+.scena {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  font-size: min(calc(100vw / 1280), calc(100vh / 832));   /* 1em = 1px del design */
+}
+
+/* 3. Carta di sfondo: copre tutta la scena (in Figma è più grande del frame) */
+.scena-carta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* 4. Le due tele della nebbia: grandi come la scena.
+   pointer-events: none → il mouse "passa attraverso" e non blocca i click sull'albero. */
+.scena-nebbia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#nebbiaDietro  { z-index: 1; }   /* sotto all'albero */
+#nebbiaDavanti { z-index: 3; }   /* sopra all'albero */
+
+/* 5. Albero. Figma: left -56, top 152, 824 x 680 → il fondo tocca il fondo del frame (152 + 680 = 832).
+   Per questo è ancorato in basso (bottom: 0) invece che dall'alto. */
+.scena-albero {
+  position: absolute;
+  left: -56em;
+  bottom: -40em;   /* (2026-11-14) abbassato di 40 px del design, scelta di Davide (prima 0).
+                      PERSONALIZZABILE: più negativo = albero più in basso (le radici escono dallo schermo) */
+  width: 824em;
+  height: 680em;
+  z-index: 2;
+  user-select: none;
+}
+
+/* 5b. (2026-11-14) Canvas dei rami mossi dal vento (albero.js): stessa posizione dell'albero.
+   Quando è pronto, albero.js aggiunge .scena-albero-nascosto all'immagine, che diventa invisibile
+   ma resta nella pagina (testo alternativo e sagoma per la nebbia). */
+.scena-albero-tela { pointer-events: none; }
+.scena-albero-nascosto { opacity: 0; }
+
+/* 6. Riquadro del disegno della nebbia (invisibile, lo legge nebbia.js).
+   Figma: left -556, top -287, 2518 x 1436 → bottom = 832 - (-287 + 1436) = -317.
+   PERSONALIZZABILE: cambia questi 4 numeri per spostare, alzare o ingrandire la nebbia. */
+.scena-riquadro-nebbia {
+  position: absolute;
+  left: -556em;
+  bottom: -317em;
+  width: 2518em;
+  height: 1436em;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 7. Titolo verticale. Figma: left 1105, top 56, tre colonne da 27 con 20 di spazio.
+   Bordo destro del gruppo = 1105 + 27*3 + 20*2 = 1226 → right = 1280 - 1226 = 54.
+   È ancorato in alto a destra, così resta al suo posto anche se la finestra cambia altezza.
+   POSSIBILE BUG: il font "Amanojaku" è quello installato sul tuo Mac (versione Demo).
+   Su un altro computer si vede il font di riserva: prima di pubblicare serve il file
+   del font con una licenza che permetta l'uso sul web (@font-face). */
+.titolo {
+  position: absolute;
+  top: 32em;       /* (2026-11-14) alzato da 56 a 32: più vuoto attorno (concetto di "vuoto", scelta di Davide) */
+  right: 54em;
+  z-index: 4;
+  /* (2026-11-14) Titolo più piccolo: 70% della misura di Figma.
+     Si rimpicciolisce tenendo fermo l'angolo in alto a destra, quindi non si avvicina all'albero.
+     PERSONALIZZABILE: cambia 0.7 (1 = misura di Figma, 0.5 = metà). */
+  transform: scale(0.7);
+  transform-origin: top right;
+  margin: 0;
+  font-size: 1em;   /* gli h1 partono a 2em: così 1em resta 1px del design */
+  display: flex;
+  align-items: flex-start;
+  gap: 20em;
+  font-family: "Amanojaku", serif;
+  font-weight: 400;
+  color: #000;
+}
+
+/* Una colonna del titolo: larga 27, una lettera per riga */
+.titolo-colonna {
+  position: relative;
+  display: block;
+  width: 27em;
+}
+
+/* Ogni lettera: corpo 36 su riga alta 45 (numeri di Figma).
+   Nota: qui font-size è 36em, quindi le misure interne vanno divise per 36. */
+.titolo-colonna > span {
+  display: block;
+  font-size: 36em;
+  line-height: 1.25;          /* 45 / 36 */
+  white-space: nowrap;
+}
+
+/* "albero" parte a 70 dall'alto: la "L" occupa 45, restano 25 di spazio (25 / 36 = 0.6944em) */
+.titolo-colonna > .titolo-dopo-apostrofo { margin-top: 0.6944em; }
+
+/* Apostrofo: Figma lo mette a left 6, top 50, ruotato di -5.51° dentro un riquadro 9.71 x 13.846.
+   Le misure 10.4187 x 14.5455 sono quelle del file SVG e non vanno cambiate. */
+.titolo-apostrofo {
+  position: absolute;
+  left: 5.89em;
+  top: 48.5em;
+  width: 10.4187em;
+  height: 14.5455em;
+  transform-origin: 4.97em 8.43em;   /* centro del riquadro di Figma, attorno a cui ruota */
+  transform: rotate(-5.51deg);
+}
+
+/* 8. Firma verticale. Figma: left 1245, top 56, corpo 13 su riga alta 20 */
+.firma {
+  position: absolute;
+  top: 32em;       /* (2026-11-14) alzata insieme al titolo (prima 56) */
+  /* (2026-11-18) Ancorata a DESTRA come il titolo (Davide: "il mio nome appare davanti al titolo").
+     Con la scala nuova, nelle finestre larghe il titolo segue il bordo destro: se la firma restava a left 1245
+     finiva prima del titolo. right 25 = 1280 - 1255 (bordo destro della firma in Figma): a 1280 di larghezza è identica. */
+  right: 25em;
+  z-index: 4;
+  margin: 0;
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+
+.firma > span {
+  display: block;
+  font-size: 13em;
+  line-height: 1.5385;        /* 20 / 13 */
+  height: 1.5385em;
+  white-space: nowrap;
+}
+
+/* ═══ 9. (2026-11-14) SCRITTURA A INCHIOSTRO (con assets/js/scrittura.js) ═══
+   Ogni lettera nasce sfocata e leggermente più piccola, con un alone scuro
+   (l'inchiostro che bagna la carta), poi l'alone si assorbe e la lettera diventa netta.
+   scrittura.js dà a ogni lettera --ritardo (quando parte) e --durata (quanto dura).
+   PERSONALIZZABILE: i valori nei @keyframes qui sotto (sfocatura, alone, scala). */
+
+/* Lettere nascoste solo quando lo script è partito (senza JavaScript restano visibili) */
+.scrittura-attiva .lettera-inchiostro { opacity: 0; }
+
+.scrittura-via .lettera-inchiostro {
+  --sfoca: 0.35em;                 /* sfocatura di partenza (em della lettera) */
+  animation: inchiostro var(--durata, 1.1s) cubic-bezier(0.2, 0.7, 0.3, 1) var(--ritardo, 0s) both;
+}
+
+/* L'apostrofo è un'immagine piccola: in proporzione serve una sfocatura più grande */
+.scrittura-via .titolo-apostrofo.lettera-inchiostro { --sfoca: 4em; }
+
+@keyframes inchiostro {
+  0% {
+    opacity: 0;
+    filter: blur(var(--sfoca));
+    transform: scale(0.86);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  30% {
+    /* l'inchiostro tocca la carta: macchia scura e sfocata che si allarga */
+    opacity: 0.9;
+    filter: blur(calc(var(--sfoca) * 0.35));
+    transform: scale(1.05);
+    text-shadow: 0 0 0.28em rgba(0, 0, 0, 0.55);
+  }
+  100% {
+    /* la carta assorbe l'alone: resta la lettera netta */
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* ═══ 10. (2026-11-15) INTRO: nebbia a tutto schermo (con assets/js/intro.js) ═══
+   È un pulsante grande come la pagina, sopra a tutto.
+   Prima che lo script sia pronto ha un fondo pieno color carta, così la scena non si vede
+   per un istante all'apertura; poi il fondo lo disegna il canvas. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: rgb(250, 250, 247);   /* stesso colore del velo dell'intro */
+  cursor: pointer;
+}
+.intro.intro-pronta { background-color: transparent; }
+/* (2026-11-15) Niente contorno di messa a fuoco: era il "quadrato" attorno all'intro.
+   L'intro funziona lo stesso da tastiera (qualsiasi tasto, gestito da intro.js). */
+.intro { -webkit-appearance: none; appearance: none; border-radius: 0; outline: none;
+         font: inherit; color: inherit; }   /* i pulsanti non ereditano il font: così 1em = 1px del design */
+.intro:focus, .intro:focus-visible { outline: none; box-shadow: none; }
+
+.intro-tela {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Intro finita: sparisce del tutto e non blocca più i click */
+.intro.intro-finita { display: none; }
+
+/* (2026-11-15) Scritta al centro dell'intro: stesso font e colore del titolo.
+   Compare con lo stesso effetto inchiostro del titolo (@keyframes inchiostro) e,
+   dopo il click, svanisce in fretta.
+   PERSONALIZZABILE: font-size (px del design), letter-spacing, ritardo di comparsa (1.2s). */
+.intro-testo {
+  position: absolute;
+  left: 50%;
+  /* (2026-11-15) In alto al centro (prima al centro dello schermo).
+     Qui 1em = 30 px del design (la misura della scritta), quindi 2.4em = 72 px dal bordo in alto.
+     PERSONALIZZABILE: più alto il numero, più in basso la scritta. */
+  top: 2.4em;
+  transform: translateX(-50%);
+  font-family: "Amanojaku", serif;
+  font-size: 30em;              /* 30 px del design */
+  letter-spacing: 0.08em;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Comparsa a inchiostro: l'elemento interno anima, così il translate del centro non viene toccato */
+.intro-pronta .intro-testo {
+  --sfoca: 0.35em;
+  animation: intro-testo-compare 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) 1.2s both;
+}
+@keyframes intro-testo-compare {
+  0%   { opacity: 0; filter: blur(var(--sfoca)); text-shadow: 0 0 0 rgba(0,0,0,0); }
+  30%  { opacity: 0.9; filter: blur(calc(var(--sfoca) * 0.35)); text-shadow: 0 0 0.28em rgba(0,0,0,0.5); }
+  100% { opacity: 1; filter: blur(0); text-shadow: 0 0 0 rgba(0,0,0,0); }
+}
+/* Dopo il click: svanisce in 0.6 s */
+.intro-via .intro-testo {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* ═══ 11. (2026-11-16) RICERCA "tu chi sei?" (con assets/js/ricerca.js) ═══
+   Figma: "MacBook Air - 9" (nodo 147:2852), 1280 x 832. Anche qui 1em = 1px del design.
+   ATTENZIONE: negli elementi con un font-size proprio (es. 36em) anche left/top in "em"
+   si moltiplicherebbero per 36. Per questo le scritte sono un contenitore posizionato
+   (in px del design) con dentro uno <span> che ha la misura del font. */
+
+/* Contenitore: copre tutta la scena, sopra al titolo (z-index 4), sotto all'intro (10) */
+.ricerca {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+.ricerca[hidden] { display: none; }   /* sicurezza: hidden vince sempre */
+
+/* Velo chiaro (Figma: "image 10", 1365 x 1365, opacità 86%): in Figma copre tutto il frame,
+   qui copre tutta la finestra. PERSONALIZZABILE: opacity (più bassa = scena più visibile). */
+.ricerca-velo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+/* Il foglio: Figma left 242, top 191, 796 x 433.
+   Orizzontalmente è al centro esatto (242 + 398 = 640 = metà di 1280).
+   In verticale il suo centro è 8.5 px sopra la metà del frame (191 + 216.5 = 407.5, metà = 416):
+   top = 50% - 216.5 - 8.5 = 50% - 225. Così resta al centro con qualsiasi altezza di finestra.
+   POSSIBILE BUG: su finestre basse (meno di circa 0.55 volte la larghezza) il foglio esce in alto e in basso. */
+.ricerca-foglio {
+  position: absolute;
+  left: calc(50% - 398em);
+  top: calc(50% - 225em);
+  width: 796em;
+  height: 433em;
+  margin: 0;
+}
+
+/* Carta: il file è verticale (433 x 796 in Figma) e ruotato di -90°.
+   La centro sul foglio e la giro: dopo la rotazione occupa esattamente 796 x 433. */
+.ricerca-carta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 433em;
+  height: 796em;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Scritte: stesso font del titolo. Posizioni = Figma meno l'angolo del foglio (242, 191). */
+.ricerca-domanda,
+.ricerca-etichetta {
+  position: absolute;
+  margin: 0;
+  font-family: "Amanojaku", serif;
+  color: #000;
+  white-space: nowrap;
+}
+.ricerca-domanda span,
+.ricerca-etichetta span { display: block; }
+
+/* "tu chi sei?": Figma left 319, top 249 → 77, 58. Corpo 36 su riga alta 42 */
+.ricerca-domanda { left: 77em; top: 58em; }
+.ricerca-domanda span { font-size: 36em; line-height: calc(42 / 36); }
+
+/* "Nome" e "Cognome": Figma top 360 → 169; left 319 → 77 e 664 → 422. Corpo 32 su riga alta 42 */
+.ricerca-etichetta { top: 169em; }
+.ricerca-etichetta-nome    { left: 77em; }
+.ricerca-etichetta-cognome { left: 422em; }
+.ricerca-etichetta span { font-size: 32em; line-height: calc(42 / 32); }
+
+/* Linee a pennello: Figma 207 x 6.
+   (2026-11-17) Riallineate al design nuovo: top 471 → 280 (prima 434 → 243);
+   left 319 → 77 e 659 → 417 (prima 324 → 82 e 664 → 422).
+   Il disegno SVG (208.206 x 13.968) sborda dal riquadro come in Figma:
+   2.427 sopra (40.45% di 6) e 0.994 a sinistra (0.48% di 207). */
+.ricerca-linea {
+  position: absolute;
+  top: 280em;
+  width: 207em;
+  height: 6em;
+  pointer-events: none;
+}
+.ricerca-linea-nome    { left: 77em; }
+.ricerca-linea-cognome { left: 417em; }
+.ricerca-linea img {
+  position: absolute;
+  top: -2.427em;
+  left: -0.994em;
+  width: 208.206em;
+  height: 13.9681em;
+}
+
+/* Caselle in cui si scrive: NON sono nel design (in Figma c'è solo la linea).
+   Le ho messe appena sopra la linea, larghe come la linea.
+   (2026-11-17) Seguono le linee: top 240 (= 280 - 38 - 2), left 77 e 417.
+   PERSONALIZZABILE: top/height della casella, font-size della scritta (28 px del design). */
+.ricerca-casella {
+  position: absolute;
+  top: 240em;
+  width: 207em;
+  height: 38em;
+}
+.ricerca-casella-nome    { left: 77em; }
+.ricerca-casella-cognome { left: 417em; }
+.ricerca-casella input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;          /* niente riquadro azzurro: la linea a pennello fa già da bordo */
+  font-family: "Amanojaku", serif;
+  font-size: 28em;        /* 28 px del design */
+  color: #000;
+  caret-color: #000;
+}
+
+/* ═══ 11b. PULSANTE INVIA (dentro il foglio "tu chi sei?") ═══
+   (2026-11-17) Ora come in Figma (nodo 186:162): left 878, top 553 → 636, 362 dal foglio;
+   riquadro 94 x 29, Amanojaku 32 su riga alta 42 (come "Nome" e "Cognome").
+   NOTA: in Figma c'è un secondo "Invia" (nodo 188:184) FUORI dal foglio (left 1069): non è stato messo.
+   PERSONALIZZABILE: left/top, font-size della scritta, effetto al passaggio. */
+.ricerca-invia {
+  position: absolute;
+  left: 636em;
+  top: 362em;
+  margin: 0;
+  cursor: pointer;               /* in Figma è un link con il cursore a manina */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;            /* IMPORTANTE: senza questo i pulsanti hanno un font-size loro e gli "em" sbagliano misura */
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+/* La scritta: (2026-11-17) 32 px del design su riga alta 42, come in Figma (prima 28).
+   POSSIBILE BUG: la riga alta 42 sborda dal riquadro di 29 di Figma (come per "Nome"): non si vede, è solo spazio. */
+.ricerca-invia span {
+  display: block;
+  font-size: 32em;
+  line-height: calc(42 / 32);
+  white-space: nowrap;
+}
+/* (2026-11-17) STATO SELEZIONATO, come la X: al passaggio del mouse (o con Tab) attorno a "Invia"
+   compare il cerchio a inchiostro della X. Tolto lo schiarimento di prima (opacity 0.6).
+   Il cerchio è centrato sulla scritta e allargato in un ovale, perché "Invia" è più largo che alto.
+   PERSONALIZZABILE:
+   - width / height = misura dell'ovale in px del design (uguali = cerchio tondo come la X, es. 110em e 110em;
+     NOTA: allargandolo si allarga anche il tratto del pennello);
+   - translate(-50%, -56%) = centratura: -50% è il centro esatto, più negativo = più in alto. */
+.ricerca-invia-cerchio {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 124em;
+  height: 74em;
+  transform: translate(-50%, -56%);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.ricerca-invia:hover .ricerca-invia-cerchio,
+.ricerca-invia:focus-visible .ricerca-invia-cerchio { opacity: 1; }
+.ricerca-invia:focus-visible { outline: none; }
+
+/* (2026-11-18) SEGRETO DEL DIARIO: l'albero della home in bianco e nero, in basso a sinistra del foglio
+   (sotto la linea del Nome, alla stessa altezza di "Invia"). Compare con l'effetto inchiostro.
+   PERSONALIZZABILE: left/top/width/height (px del design, dal foglio; l'albero è 1648 x 1360, cioè 1.21:1),
+   grayscale (1 = bianco e nero pieno), contrast. */
+.ricerca-segreto {
+  position: absolute;
+  left: 77em;
+  top: 305em;
+  width: 109em;
+  height: 90em;
+  display: block;
+  cursor: pointer;
+}
+.ricerca-segreto[hidden] { display: none; }
+.ricerca-segreto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) contrast(1.15);
+  --sfoca: 6px;
+  animation: segreto-compare 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes segreto-compare {
+  0%   { opacity: 0; filter: grayscale(1) contrast(1.15) blur(var(--sfoca)); transform: scale(0.9); }
+  40%  { opacity: 0.9; filter: grayscale(1) contrast(1.15) blur(calc(var(--sfoca) * 0.35)); }
+  100% { opacity: 1; filter: grayscale(1) contrast(1.15) blur(0); transform: scale(1); }
+}
+.ricerca-segreto:focus-visible { outline: 1px dashed #000; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .ricerca-segreto img { animation: none; } }
+
+/* (2026-11-17) X per chiudere il foglio. Figma ("Frame 3", 188:179): left 925, top 210 → 683, 19 dal foglio; 73 x 73.
+   Come la X della persona: al passaggio del mouse (o con Tab) si vede lo stato "hover" col cerchio a inchiostro. */
+.ricerca-chiudi {
+  position: absolute;
+  left: 683em;
+  top: 19em;
+  width: 73em;
+  height: 73em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;     /* IMPORTANTE: altrimenti gli "em" sbagliano misura */
+  cursor: pointer;
+}
+.ricerca-chiudi img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ricerca-chiudi-sopra { opacity: 0; }
+.ricerca-chiudi:hover .ricerca-chiudi-sopra,
+.ricerca-chiudi:focus-visible .ricerca-chiudi-sopra { opacity: 1; }
+.ricerca-chiudi:hover .ricerca-chiudi-normale,
+.ricerca-chiudi:focus-visible .ricerca-chiudi-normale { opacity: 0; }
+.ricerca-chiudi:focus-visible { outline: none; }
+
+/* ═══ 13. (2026-11-16) PAGINA DEL RAMO: FAMIGLIA (famiglia.html + assets/js/famiglia.js) ═══
+   Figma: "MacBook Air - 3" (nodo 72:66), 1280 x 832. Anche qui 1em = 1px del design
+   (la sezione sta dentro .scena, che fa il trucco della scala). */
+
+/* Contenitore: copre tutta la pagina */
+.famiglia {
+  position: absolute;
+  inset: 0;
+}
+
+/* ARRIVO (2026-11-16): continua l'avvicinamento iniziato nella scena.
+   Finché famiglia.js non dà .famiglia-arriva, ramo e titolo sono invisibili (si vede solo la carta).
+   La classe .js la mette lo script in testa a famiglia.html: senza JavaScript il ramo si vede fermo.
+   PERSONALIZZABILE: durata (1.6s), scala di partenza (0.85 = parte più piccolo e cresce verso di te),
+   punto verso cui ci si avvicina (transform-origin: 50% 50% = centro del telaio). */
+.js .famiglia-telaio,
+.js .famiglia-titolo { opacity: 0; }
+
+.famiglia-arriva .famiglia-telaio {
+  transform-origin: 50% 50%;
+  animation: famiglia-arrivo 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+.famiglia-arriva .famiglia-titolo {
+  animation: famiglia-dissolvenza 1.2s ease-out 0.8s both;   /* il titolo arriva dopo il ramo */
+}
+@keyframes famiglia-arrivo {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes famiglia-dissolvenza {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* Chi ha chiesto "meno movimento" nel sistema vede il ramo comparire subito */
+@media (prefers-reduced-motion: reduce) {
+  .famiglia-arriva .famiglia-telaio,
+  .famiglia-arriva .famiglia-titolo { animation-duration: 0.01s; animation-delay: 0s; }
+}
+
+/* Titolo verticale "Famiglia <cognome>". Figma: left 1245, top 56, corpo 13 su riga alta 20.
+   Ancorato in alto come la firma della scena iniziale.
+   (2026-11-17) In Figma la "l" di "Famiglia" ha la riga alta 28 invece di 20: serve a staccarla dalla coda
+   della "g" (Davide: "g e l fanno contrasto"). Ora è così anche qui, con .famiglia-titolo-dopo-coda (sotto). */
+/* (2026-11-18) STESSA POSIZIONE E MISURA DEL TITOLO "L'albero della memoria" (richiesta di Davide):
+   stesse regole di .titolo (sezione 7): in alto a destra (top 32, right 54), una colonna per parola
+   larga 27 con 20 di spazio, lettere da 36 su righe da 45, tutto al 70% tenendo fermo l'angolo in alto a destra.
+   (Prima: firma piccola da 13 px a left 1245.) (2026-11-18) Tutto in UNA colonna (Davide: "riga singola"):
+   famiglia.js scrive "Famiglia", una riga vuota, poi il cognome. Il bordo destro coincide con quello del titolo.
+   PERSONALIZZABILE: scale(0.7) come nel titolo (1 = misura di Figma); se cambi il titolo, cambia anche qui. */
+.famiglia-titolo {
+  position: absolute;
+  top: 32em;
+  right: 54em;
+  transform: scale(0.7);
+  transform-origin: top right;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 20em;
+  font-size: 1em;      /* gli h1 partono a 2em: così 1em resta 1px del design */
+  font-weight: 400;
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+.famiglia-titolo-colonna {
+  display: block;
+  width: 27em;
+}
+.famiglia-titolo-colonna > span {
+  display: block;
+  font-size: 36em;
+  line-height: 1.25;   /* 45 / 36, come il titolo */
+  height: 1.25em;      /* anche la riga vuota tra "Famiglia" e il cognome resta alta 45 */
+  white-space: nowrap;
+}
+/* (2026-11-17) Lettera sotto una "g" (la mette famiglia.js): spazio in più SOPRA, così la coda della "g"
+   non tocca la lettera sotto (Davide: "g e l fanno contrasto", 2026-11-18: "allontana la l").
+   0.4em = 40% della lettera (36 px) = circa 14 px del design, prima della riduzione al 70%.
+   PERSONALIZZABILE: 0.4em (più alto = "l" più lontana dalla "g"). */
+.famiglia-titolo-colonna > span.famiglia-titolo-dopo-coda {
+  margin-top: 0.4em;
+}
+
+/* Telaio: grande come il frame Figma e ancorato in basso (come l'albero della scena),
+   così tronco, anelli e catenelle restano sempre allineati tra loro.
+   POSSIBILE BUG: su finestre più basse di 0.65 volte la larghezza la parte alta del telaio
+   (il primo anello compreso) esce dallo schermo. */
+.famiglia-telaio {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  /* (2026-11-18) Largo ALMENO come il frame, ma nelle finestre larghe e basse arriva fino al bordo destro:
+     così la nebbia (le due tele qui dentro) copre tutta la finestra invece di fermarsi a 1280.
+     Gli elementi dentro sono misurati da sinistra, quindi non si spostano. */
+  width: max(1280em, 100%);
+  height: 832em;
+
+  /* (2026-11-17) GRANDEZZA DEL RAMO (richiesta di Davide: "più piccolo").
+     PERSONALIZZABILE:
+     --ramo-scala   = 1 come in Figma, 0.8 = 80%, più basso = più piccolo
+     --ramo-origine = il punto che resta fermo mentre il ramo si rimpicciolisce.
+                      "0% 100%" = angolo in basso a sinistra: la base del tronco resta attaccata al bordo.
+                      Prova "50% 100%" (in basso al centro) o "100% 0%" (in alto a destra). */
+  --ramo-scala: 0.88;   /* (2026-11-18) da 0.8 a 0.88 (Davide: "più grande senza che venga tagliato, all'80% della pagina"):
+                           la punta del ramo arriva a circa 166 px su 832, cioè il ramo occupa l'80% dell'altezza */
+  --ramo-origine: 0% 100%;
+}
+/* Tutto ciò che sta nel telaio (e nei due contenitori del ramo) è posizionato coi numeri di Figma
+   e non blocca i click */
+.famiglia-telaio > *,
+.famiglia-ramo > * {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* (2026-11-17) I due contenitori del ramo: grandi come il telaio, quindi dentro valgono gli stessi numeri di Figma.
+   Usa la proprietà "scale" (non "transform") così non si scontra con l'animazione di arrivo del telaio.
+   POSSIBILE BUG: "scale" da sola funziona da Chrome 104 / Safari 14.1 / Firefox 72; nei browser più vecchi il ramo resta al 100%. */
+.famiglia-ramo {
+  inset: 0;
+  scale: var(--ramo-scala);
+  transform-origin: var(--ramo-origine);
+}
+
+/* (2026-11-17) Nebbia a particelle nel telaio: niente z-index (nella home sono 1 e 3, sezione 4),
+   così vale l'ordine dell'HTML: nebbia dietro → tronco → nebbia davanti → anelli e chiome.
+   Serve l'id nel selettore: le regole #nebbiaDietro / #nebbiaDavanti della sezione 4 altrimenti vincono. */
+.famiglia-telaio > #nebbiaDietro,
+.famiglia-telaio > #nebbiaDavanti { z-index: auto; }
+
+/* (2026-11-17) Con JavaScript l'immagine ferma della nebbia è invisibile: la disegna nebbia.js a particelle.
+   Resta nella pagina perché nebbia.js legge da lei dove sta il disegno.
+   POSSIBILE BUG: se nebbia.js non parte (es. pagina aperta con doppio click, file://) la nebbia non si vede. */
+.js .famiglia-nebbia { visibility: hidden; }
+
+/* Pennellata nera. Figma: left 744.8, top 313.9, 96.093 x 213.108.
+   Il disegno SVG (98.7276 x 214.402) sborda dal riquadro come in Figma: 0.365 a sinistra e 0.81 sopra. */
+.famiglia-pennellata { left: 744.8em; top: 313.9em; width: 96.093em; height: 213.108em; }
+.famiglia-pennellata img {
+  position: absolute;
+  left: -0.365em;
+  top: -0.81em;
+  width: 98.7276em;
+  height: 214.402em;
+}
+
+/* Tronco. Figma: left -197, top 74, 1606 x 882 */
+.famiglia-tronco {
+  left: -197em; top: 74em; width: 1606em; height: 882em;
+  /* (2026-11-17) PUNTA SFUMATA: nel disegno originale (anche in Figma) la punta tocca il bordo alto
+     dell'immagine ed è tagliata dritta. Questa maschera la fa sfumare verso la carta.
+     Il centro (1301em 0) è la punta, misurata sull'immagine: x 3320 px su 4096 → 81% di 1606.
+     PERSONALIZZABILE: 6em = dove la punta è già sparita; 70em = da dove il ramo è pieno
+     (numeri più grandi = sfumatura più lunga).
+     NOTA: la maschera cambia solo ciò che si vede; la sagoma usata da nebbia e cursore resta quella intera.
+     POSSIBILE BUG: Safari vecchi (prima del 15.4) leggono solo -webkit-mask-image (per questo c'è anche quella). */
+  -webkit-mask-image: radial-gradient(circle at 1301em 0, transparent 6em, #000 70em);
+  mask-image: radial-gradient(circle at 1301em 0, transparent 6em, #000 70em);
+}
+
+/* Nebbia ferma (e riquadro della nebbia a particelle). Figma: left -606, top -57, 2104 x 1200.
+   (2026-11-17) top da -57 a -157: disegno spostato 100 px più in alto (richiesta di Davide: "più in alto la nebbia").
+   PERSONALIZZABILE: più negativo = nebbia più in alto. Il tetto è "altezzaMassima" in famiglia.html. */
+.famiglia-nebbia { left: -606em; top: -157em; width: 2104em; height: 1200em; }
+
+/* Nuvole in primo piano. Figma: left -185, top 66, 1562 x 858 */
+.famiglia-nuvole { left: -185em; top: 66em; width: 1562em; height: 858em; }
+
+/* (2026-11-18) FRECCE verso i genitori (le disegna famiglia.js, sezione 5b; colori e tempi in FRECCE di famiglia.js).
+   Strato grande come il telaio: dentro, le coordinate sono i px del design (viewBox 1280 x 832).
+   - .famiglia-freccia            → nascosta (persona spenta)
+   - .famiglia-freccia-visibile   → grigia (persona accesa, non ancora aperta)
+   - .famiglia-freccia-attiva     → ogni "V" diventa bianca col suo ritardo (--ritardo): corsa verso i genitori */
+.famiglia-frecce {
+  left: 0;
+  top: 0;
+  width: 1280em;
+  height: 832em;
+  overflow: visible;
+}
+.famiglia-freccia {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.famiglia-freccia-visibile { opacity: 1; }
+.famiglia-freccia path {
+  fill: none;
+  stroke: var(--freccia-colore, #5B5B5B);
+  stroke-width: var(--freccia-spessore, 1.1);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--freccia-transizione, 0.3s) ease var(--ritardo, 0s);
+}
+.famiglia-freccia-attiva path { stroke: var(--freccia-attiva, #fff); }
+/* Chi ha chiesto meno movimento: le frecce cambiano colore tutte insieme, subito */
+@media (prefers-reduced-motion: reduce) {
+  .famiglia-freccia, .famiglia-freccia path { transition: none; }
+}
+
+/* (2026-11-18) AVVISO DEI TRISNONNI: "informazioni non disponibili / memoria non trovata".
+   La posizione (left/top in px del design) la scrive famiglia.js: a destra dell'anello cliccato,
+   centrata sulla sua altezza. Compare con l'effetto inchiostro (come la scritta dell'intro), resta e svanisce.
+   L'alone bianco la tiene leggibile sia sulla nebbia chiara sia sul tronco nero.
+   PERSONALIZZABILE: font-size (18 px del design), colore, alone; tempi in @keyframes famiglia-avviso
+   (la durata 3.2s deve essere uguale ad AVVISO.durata in famiglia.js). */
+.famiglia-avviso {
+  position: absolute;
+  margin: 0;
+  transform: translateY(-50%);
+  font-family: "Amanojaku", serif;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+  text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 14px #fff;
+}
+.famiglia-avviso[hidden] { display: none; }
+.famiglia-avviso span {
+  display: block;
+  font-size: 18em;       /* 18 px del design */
+  line-height: 1.3;
+}
+.famiglia-avviso-via {
+  --sfoca: 6px;
+  animation: famiglia-avviso 3.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes famiglia-avviso {
+  0%   { opacity: 0; filter: blur(var(--sfoca)); }
+  12%  { opacity: 0.9; filter: blur(calc(var(--sfoca) * 0.35)); }
+  25%  { opacity: 1; filter: blur(0); }
+  80%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(calc(var(--sfoca) * 0.5)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .famiglia-avviso-via { animation: none; }
+}
+
+/* Strato degli anelli: copre il telaio; i click passano solo sugli anelli attivi */
+.famiglia-anelli { inset: 0; }
+
+/* Un anello: posizione e misura le scrive famiglia.js (numeri di Figma in em) */
+.famiglia-anello {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;     /* IMPORTANTE: come per Invia, altrimenti gli "em" sbagliano misura */
+}
+.famiglia-anello img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* (2026-11-18) AREA CLICCABILE PIÙ GRANDE (critica ipercritica, punto 11; WCAG 2.5.8 chiede almeno 24 x 24 px):
+   un cerchio invisibile attorno all'anello allarga la zona del click di 6 px per lato. Il disegno non cambia.
+   PERSONALIZZABILE: 6px (più alto = più facile da prendere).
+   POSSIBILE BUG: dove due anelli sono vicinissimi (le coppie dei trisnonni) le due zone si sovrappongono:
+   vince l'anello che viene dopo nella pagina. */
+.famiglia-anello::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+/* Solo l'anello attivo si può cliccare; quelli spenti lasciano passare il mouse */
+.famiglia-anello-attivo { pointer-events: auto; }
+.famiglia-anello:disabled { pointer-events: none; }
+
+/* (2026-11-17) TRISNONNI quasi invisibili: stanno sotto alla nebbia davanti (vedi famiglia.html) e sono sbiaditi.
+   PERSONALIZZABILE: 0.3 = opacità degli anelli (0 = invisibili, 1 = come gli altri). */
+.famiglia-anelli-nebbia .famiglia-anello { opacity: 0.3; }
+
+/* (2026-11-18) Le regole delle 4 catenelle fisse (.famiglia-catena-1…4) sono state tolte:
+   ora le frecce le disegna famiglia.js (vedi FRECCE qui sopra). Le vecchie regole sono nel backup
+   stile.backup_2026-11-18_prima_frecce.css; i file famiglia_catena_*.svg restano in assets/img. */
+
+/* ═══ 15. (2026-11-16) PERSONA (famiglia.html + famiglia.js) ═══
+   Figma: "MacBook Air - 4" (nodo 126:2196), 1280 x 832. Anche qui 1em = 1px del design.
+   Una sola base per tutte le persone: famiglia.js cambia nome, testo e foto. */
+
+/* Contenitore: copre tutta la pagina, sopra al ramo.
+   (2026-11-18) SCORRE IN VERTICALE (richiesta di Davide): rotolo, nome e testo scorrono con la rotellina
+   o il trackpad; il velo resta fermo (vedi .persona-velo). overscroll-behavior: arrivati in fondo
+   non si trascina la pagina sotto.
+   La barra di scorrimento è nascosta per non sporcare il disegno.
+   PERSONALIZZABILE: togli le due righe "scrollbar" per vedere la barra del browser. */
+.persona {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;                    /* Firefox */
+}
+.persona::-webkit-scrollbar { display: none; }   /* Chrome, Safari */
+.persona[hidden] { display: none; }
+
+/* Velo chiaro (Figma: "image 10", opacità 90%): copre tutta la finestra.
+   PERSONALIZZABILE: opacity (più bassa = ramo più visibile dietro) — va cambiata anche nei @keyframes sotto. */
+.persona-velo {
+  position: fixed;   /* (2026-11-18) fixed invece di absolute: resta fermo mentre la persona scorre */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Telaio grande come il frame, ancorato IN ALTO (la X sta a 29 px dal bordo alto).
+   POSSIBILE BUG: su finestre più basse di 0.65 volte la larghezza il fondo del rotolo esce dallo schermo. */
+.persona-telaio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280em;
+  height: 832em;
+}
+.persona-telaio > * { position: absolute; margin: 0; }
+
+/* (2026-11-18) ROTOLO PIÙ PICCOLO (richiesta di Davide): filo, rotolo, foto e scritta "foto non trovata"
+   si rimpiccioliscono insieme, restando appesi allo STESSO CHIODO (Figma: centro in alto del filo, x 335.5, y 40).
+   Ognuno usa come centro della scala il chiodo, misurato dal proprio angolo (chiodo - left/top dell'elemento).
+   Nome verticale, testo e X restano dove sono.
+   PERSONALIZZABILE: --rotolo-scala (1 = come Figma, 0.8 = 80%, più basso = più piccolo). */
+.persona-telaio { --rotolo-scala: 0.9; }   /* (2026-11-18) da 0.8 a 0.9: "il rotolo un po' più grande" (Davide) */
+.persona-filo        { transform: scale(var(--rotolo-scala)); transform-origin: 123.5em 0; }
+.persona-rotolo      { transform: scale(var(--rotolo-scala)); transform-origin: 259.5em -36em; }
+.persona-foto        { transform: scale(var(--rotolo-scala)); transform-origin: 172.5em -85em; }
+.persona-senza-foto  { transform: scale(var(--rotolo-scala)); transform-origin: 108.5em -204em; }
+
+/* Filo col chiodo. Figma: left 212, top 40, 247 x 78; l'SVG (247.719) sborda di 0.37 per lato */
+.persona-filo { left: 212em; top: 40em; width: 247em; height: 78em; pointer-events: none; }
+.persona-filo img { position: absolute; left: -0.37em; top: 0; width: 247.719em; height: 78em; }
+
+/* Rotolo. Figma: left 76, top 76, 484 x 735 */
+.persona-rotolo { left: 76em; top: 76em; width: 484em; height: 735em; pointer-events: none; user-select: none; }
+
+/* FOTO: NON è nel design. Riquadro dentro la carta del rotolo (la carta va circa da 143 a 512 in orizzontale
+   e da 98 a 784 in verticale), con 20 px di margine. La foto si adatta senza deformarsi (contain).
+   "multiply" fonde la foto con la carta, come se fosse stampata a inchiostro (idea dei ritratti del 2026-11-11).
+   PERSONALIZZABILE: left/top/width/height del riquadro, object-fit (cover = riempie e taglia), mix-blend-mode. */
+.persona-foto {
+  left: 163em;
+  top: 125em;
+  width: 330em;
+  height: 640em;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.persona-foto[hidden] { display: none; }
+
+/* Scritta quando manca la foto (Figma 147:2874, nodo 147:3019): left 227, top 244, larga 222, corpo 24 */
+.persona-senza-foto {
+  left: 227em;
+  top: 244em;
+  width: 222em;
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+.persona-senza-foto span { display: block; font-size: 24em; line-height: normal; }
+.persona-senza-foto[hidden] { display: none; }
+
+/* Nome verticale. Figma: left 608, top 111, largo 23, corpo 36 su riga alta 42.
+   (2026-11-18) IN COLONNE: famiglia.js divide il nome lungo in più colonne (OPZIONI.nomeRigheMax).
+   Il BORDO DESTRO resta fermo dove finiva la colonna di Figma (608 + 23 = 631 → right 1280 - 631 = 649):
+   con una sola colonna è identico al design, le colonne in più si aggiungono a SINISTRA, verso il rotolo,
+   così non toccano il testo (che parte a 683). La prima parola sta nella colonna più a sinistra.
+   PERSONALIZZABILE: gap = spazio tra le colonne (20, come nel titolo della pagina principale).
+   POSSIBILE BUG: dalla 4ª colonna in poi il nome arriva sopra al rotolo (nomi di oltre circa 60 lettere). */
+.persona-nome {
+  right: 649em;
+  top: 111em;
+  display: flex;
+  align-items: flex-start;
+  gap: 20em;
+  font-size: 1em;       /* gli h2 partono a 1.5em: così 1em resta 1px del design */
+  font-weight: 400;
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+/* Una colonna: larga 23 come in Figma */
+.persona-nome-colonna {
+  display: block;
+  width: 23em;
+}
+.persona-nome-colonna > span {
+  display: block;
+  font-size: 36em;
+  line-height: calc(42 / 36);
+  height: calc(42em / 36);   /* anche la riga vuota tra nome e cognome resta alta 42 */
+  white-space: nowrap;
+}
+
+/* Testo della vita. Figma: left 683, top 103, 530 x 630, Anuphan ExtraLight 24.
+   (2026-11-18) Non è più tagliato a 630 px: si allunga quanto serve e la pagina della persona scorre.
+   padding-bottom = spazio libero sotto l'ultima riga quando si arriva in fondo.
+   PERSONALIZZABILE: padding-bottom (px del design). */
+.persona-testo {
+  left: 683em;
+  top: 103em;
+  width: 530em;
+  min-height: 630em;
+  padding-bottom: 80em;
+}
+.persona-testo p {
+  margin: 0;
+  font-family: "Anuphan", sans-serif;
+  font-weight: 200;
+  font-size: 24em;
+  line-height: normal;
+  color: #000;
+  overflow-wrap: break-word;
+}
+
+/* X per chiudere. Figma: left 70, top 29, 73 x 73. Al passaggio del mouse (o con Tab)
+   si vede lo stato "hover" con il cerchio a inchiostro. */
+.persona-chiudi {
+  left: 70em;
+  top: 29em;
+  width: 73em;
+  height: 73em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;     /* IMPORTANTE: altrimenti gli "em" sbagliano misura */
+  outline: none;
+}
+.persona-chiudi img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.persona-chiudi-sopra { opacity: 0; }
+.persona-chiudi:hover .persona-chiudi-sopra,
+.persona-chiudi:focus-visible .persona-chiudi-sopra { opacity: 1; }
+.persona-chiudi:hover .persona-chiudi-normale,
+.persona-chiudi:focus-visible .persona-chiudi-normale { opacity: 0; }
+
+/* ANIMAZIONE: apertura dalle frecce bianche (scelta di Davide).
+   famiglia.js mette transform-origin del telaio al centro delle frecce: il telaio parte minuscolo
+   lì e si allarga fino al suo posto, mentre il velo copre il ramo. La chiusura fa il contrario.
+   PERSONALIZZABILE: durate (1.1s apertura, 0.8s chiusura), scala di partenza (0.03). */
+.persona-apre .persona-velo    { animation: persona-velo-entra 0.7s ease-out both; }
+.persona-apre .persona-telaio  { animation: persona-espandi 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.persona-chiude .persona-velo  { animation: persona-velo-esce 0.8s ease-in 0.1s both; }
+.persona-chiude .persona-telaio { animation: persona-richiudi 0.8s cubic-bezier(0.7, 0, 0.8, 0.3) both; }
+
+@keyframes persona-espandi {
+  from { transform: scale(0.03); opacity: 0; }
+  30%  { opacity: 1; }
+  to   { transform: none; opacity: 1; }
+}
+@keyframes persona-richiudi {
+  from { transform: none; opacity: 1; }
+  70%  { opacity: 1; }
+  to   { transform: scale(0.03); opacity: 0; }
+}
+@keyframes persona-velo-entra { from { opacity: 0; } to { opacity: 0.9; } }
+@keyframes persona-velo-esce  { from { opacity: 0.9; } to { opacity: 0; } }
+
+/* Chi ha chiesto "meno movimento" nel sistema: la persona compare e sparisce quasi subito */
+@media (prefers-reduced-motion: reduce) {
+  .persona-apre .persona-velo, .persona-apre .persona-telaio,
+  .persona-chiude .persona-velo, .persona-chiude .persona-telaio { animation-duration: 0.01s; animation-delay: 0s; }
+}
+
+/* ═══ 14. (2026-11-16) AVVICINAMENTO all'albero dopo "Invia" (con assets/js/ricerca.js) ═══
+   ricerca.js mette il centro dell'ingrandimento (transform-origin) sul punto dell'albero cliccato,
+   e passa scala e durata con --zoom-scala e --zoom-durata (si cambiano in OPZIONI di ricerca.js).
+   La scena cresce sempre più veloce (come cadere dentro al ramo) e nell'ultimo tratto svanisce nel bianco.
+   PERSONALIZZABILE: la curva cubic-bezier (velocità), il 65% (da quando inizia a svanire). */
+.scena-avvicina {
+  animation: scena-avvicina var(--zoom-durata, 1.8s) cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+  pointer-events: none;   /* durante l'avvicinamento non si clicca niente */
+}
+@keyframes scena-avvicina {
+  0%   { transform: none; opacity: 1; }
+  65%  { opacity: 1; }
+  100% { transform: scale(var(--zoom-scala, 6)); opacity: 0; }
+}
+
+/* Il foglio "tu chi sei?" svanisce subito, all'inizio dell'avvicinamento */
+.ricerca-esce {
+  animation: ricerca-esce 0.5s ease-in forwards;
+}
+@keyframes ricerca-esce {
+  to { opacity: 0; }
+}
+
+/* ═══ 12. (2026-11-16) CURSORE A INCHIOSTRO VIVO (con assets/js/cursore.js) ═══
+   Un canvas trasparente grande come la finestra, sopra a tutto.
+   Tutto il disegno (goccia, scia, impronte) e tutte le misure sono in cursore.js (OPZIONI). */
+.cursore {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;             /* sopra a tutto, intro compresa (10) */
+  pointer-events: none;    /* non blocca mai i click */
+}
+
+/* Quando il cursore a inchiostro è attivo la freccia del sistema sparisce ovunque.
+   POSSIBILE BUG: sparisce anche la barretta "I" sopra ai campi di testo: resta la goccia. */
+html.cursore-attivo,
+html.cursore-attivo * { cursor: none !important; }
+
+/* ═══ 16. (2026-11-18) DIARIO DI BORDO (diario.html) ═══
+   Pagina segreta (si arriva scrivendo "memoria" come cognome nel foglio "tu chi sei?").
+   Stile del sito: carta di sfondo, titolo verticale in Amanojaku come "Famiglia …", testi in Anuphan, X come la persona.
+   1em = 1px del design (frame largo 1280), come nelle altre pagine. A differenza delle altre, questa SCORRE. */
+
+/* Le altre pagine bloccano lo scorrimento (html, body overflow hidden): qui lo si riapre */
+html.diario-html,
+html.diario-html body {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.diario {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  font-size: calc(100vw / 1280);   /* 1em = 1px del design */
+}
+
+/* Carta di sfondo: ferma mentre la pagina scorre */
+.diario-carta {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* X per tornare: stessa posizione della X della persona (Figma: left 70, top 29, 73 x 73), ferma in alto */
+.diario-chiudi {
+  position: fixed;
+  left: 70em;
+  top: 29em;
+  width: 73em;
+  height: 73em;
+  z-index: 2;
+}
+.diario-chiudi img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.diario-chiudi-sopra { opacity: 0; }
+.diario-chiudi:hover .diario-chiudi-sopra,
+.diario-chiudi:focus-visible .diario-chiudi-sopra { opacity: 1; }
+.diario-chiudi:hover .diario-chiudi-normale,
+.diario-chiudi:focus-visible .diario-chiudi-normale { opacity: 0; }
+.diario-chiudi:focus-visible { outline: none; }
+
+/* Titolo verticale: stesse misure di "Famiglia …" (left 1245, top 56, corpo 13 su riga alta 20), fermo in alto */
+.diario-titolo {
+  position: fixed;
+  top: 56em;
+  left: 1245em;
+  margin: 0;
+  z-index: 2;
+  font-size: 1em;
+  font-weight: 400;
+  font-family: "Amanojaku", serif;
+  color: #000;
+}
+.diario-titolo > span {
+  display: block;
+  font-size: 13em;
+  line-height: calc(20 / 13);
+  height: calc(20em / 13);   /* anche le righe vuote tra le parole restano alte 20 */
+  white-space: nowrap;
+}
+
+/* Colonna delle tappe: parte all'altezza del testo della persona (top 103) e lascia spazio a X e titolo.
+   PERSONALIZZABILE: left (dove comincia la colonna), width (quanto è larga), gap tra le tappe. */
+.diario-tappe {
+  position: relative;
+  z-index: 1;
+  margin-left: 260em;
+  width: 640em;
+  padding: 103em 0 160em;
+  display: flex;
+  flex-direction: column;
+  gap: 72em;
+}
+.diario-tappa { margin: 0; }
+
+/* Data: Amanojaku 20 (come la scrittura del sito) */
+.diario-data { margin: 0; font-family: "Amanojaku", serif; color: #000; }
+.diario-data span { display: block; font-size: 20em; line-height: 1.3; }
+
+/* Titolo della tappa: Amanojaku 32 (come "Nome" e "Cognome" nel foglio) */
+.diario-voce { margin: 6em 0 12em; font-size: 1em; font-weight: 400; font-family: "Amanojaku", serif; color: #000; }
+.diario-voce span { display: block; font-size: 32em; line-height: calc(42 / 32); }
+
+/* Testo: Anuphan ExtraLight 22 (il testo della persona è 24) */
+.diario-testo {
+  margin: 0;
+  font-family: "Anuphan", sans-serif;
+  font-weight: 200;
+  font-size: 22em;
+  line-height: 1.45;
+  color: #000;
+}
+
+/* ═══ 17. (2026-11-18) FOCUS DA TASTIERA VISIBILE (critica ipercritica, punto 12; WCAG 2.4.7) ═══
+   Chi usa Tab vede dove si trova. ":focus-visible" vale solo da tastiera: col mouse non compare niente,
+   quindi l'aspetto del sito col mouse non cambia. Sta in fondo al file così vince sui vecchi "outline: none".
+   PERSONALIZZABILE: spessore (2px), colore, distanza dal bordo (outline-offset).
+   NOTA: la X della persona ha già il suo segno (il cerchio a inchiostro), i campi di testo hanno la barretta del testo. */
+.ricerca-invia:focus-visible,
+.ricerca-chiudi:focus-visible,
+.diario-chiudi:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+/* Anelli: bordo bianco, perché stanno sul tronco nero */
+.famiglia-anello:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+/* L'intro NON ha la cornice: intro.js le dà il focus da sola all'apertura e Chrome la mostrerebbe subito.
+   Da tastiera basta comunque premere un tasto qualsiasi per entrare. */
